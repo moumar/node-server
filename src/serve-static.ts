@@ -168,6 +168,8 @@ export const serveStatic = <E extends Env = any>(
     const size = stats.size
     const range = c.req.header('range') || ''
 
+    await options.onFound?.(path, c)
+
     if (c.req.method == 'HEAD' || c.req.method == 'OPTIONS') {
       c.header('Content-Length', size.toString())
       c.status(200)
@@ -195,7 +197,6 @@ export const serveStatic = <E extends Env = any>(
       result = c.body(createStreamBody(stream), 206)
     }
 
-    await options.onFound?.(path, c)
     return result
   }
 }
